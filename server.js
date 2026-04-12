@@ -56,6 +56,10 @@ const server = http.createServer(async (req, res) => {
       return handleStatsLogout(req, res);
     }
 
+    if (req.method === "POST" && url.pathname === "/api/stats/reset") {
+      return handleStatsReset(req, res);
+    }
+
     if (req.method === "GET" && url.pathname === "/api/stats") {
       return handleStats(req, res);
     }
@@ -167,6 +171,24 @@ function handleStats(req, res) {
     activeVisitors: getActiveVisitorsCount(),
     dailyVisits: getDailyVisits(7),
     lastUpdated: visitorData.lastUpdated,
+  });
+}
+
+function handleStatsReset(req, res) {
+  if (!isStatsAuthorized(req)) {
+    return sendJson(res, 401, { error: "Unauthorized" });
+  }
+
+  visitorData.totalVisits = 0;
+  visitorData.uniqueVisitors = 0;
+  visitorData.lastUpdated = null;
+  visitorData.visitors = {};
+  visitorData.dailyVisits = {};
+  persistVisitorData();
+
+  sendJson(res, 200, {
+    ok: true,
+    message: "Visitor data cleared",
   });
 }
 

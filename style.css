@@ -179,6 +179,41 @@ body {
     color: #a03d4e;
 }
 
+.stats-actions {
+    margin-top: 22px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: rgba(255, 242, 244, 0.92);
+    border: 1px solid rgba(255, 107, 129, 0.16);
+}
+
+.stats-reset-button {
+    padding: 13px 20px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #c4455b, #ee6f87);
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.stats-reset-button:hover {
+    background: linear-gradient(135deg, #b53b50, #df647b);
+}
+
+.stats-reset-button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.stats-reset-note {
+    margin: 12px 0 0;
+    color: #7c5159;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
 .stats-histogram-wrap {
     margin-top: 28px;
     padding-top: 24px;

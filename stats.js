@@ -15,6 +15,8 @@ document.addEventListener("DOMContentLoaded", function () {
     trackingStatus: document.getElementById("trackingStatus"),
     visitorsHistogram: document.getElementById("visitorsHistogram"),
     histogramRange: document.getElementById("histogramRange"),
+    resetStatsButton: document.getElementById("resetStatsButton"),
+    resetStatsMessage: document.getElementById("resetStatsMessage"),
   };
 
   let pollingTimer = null;
@@ -31,6 +33,12 @@ document.addEventListener("DOMContentLoaded", function () {
       }, 15000);
     });
   });
+
+  if (pageEls.resetStatsButton) {
+    pageEls.resetStatsButton.addEventListener("click", function () {
+      resetStats(pageEls);
+    });
+  }
 });
 
 function loginToStats(pageEls, onSuccess) {
@@ -107,6 +115,49 @@ function loadStats(pageEls, isInitialLoad) {
 function formatValue(value) {
   const numericValue = Number(value);
   return Number.isFinite(numericValue) ? numericValue.toLocaleString() : "--";
+}
+
+function resetStats(pageEls) {
+  const token = sessionStorage.getItem(STATS_TOKEN_KEY);
+
+  if (!token) {
+    pageEls.resetStatsMessage.textContent = "Please unlock the stats page again.";
+    return;
+  }
+
+  const shouldReset = window.confirm(
+    "This will permanently clear all visitor totals and daily history. Do you want to continue?",
+  );
+
+  if (!shouldReset) {
+    return;
+  }
+
+  pageEls.resetStatsButton.disabled = true;
+  pageEls.resetStatsMessage.textContent = "Clearing visitor data...";
+
+  fetch(`${API_BASE}/api/stats/reset`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Unable to reset stats");
+      }
+      return response.json();
+    })
+    .then(function () {
+      pageEls.resetStatsMessage.textContent = "Visitor data cleared. Fresh tracking has started.";
+      return loadStats(pageEls, false);
+    })
+    .catch(function () {
+      pageEls.resetStatsMessage.textContent = "Could not reset visitor data.";
+    })
+    .finally(function () {
+      pageEls.resetStatsButton.disabled = false;
+    });
 }
 
 function renderHistogram(pageEls, dailyVisits) {
