@@ -325,9 +325,46 @@ nav {
     gap: 10px;
 }
 
-.detail-item.time::before,
-.detail-item.date::before,
+.detail-item.venue {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: left;
+    gap: 18px;
+}
+
+.detail-item.venue .detail-text {
+    display: block;
+}
+
+.detail-item.venue .venue-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    align-self: center;
+    white-space: nowrap;
+}
+
+.detail-item.venue .venue-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 107, 129, 0.14);
+    color: #ff4c6d;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
 .detail-item.venue::before {
+    display: none;
+    content: none;
+}
+
+.detail-item.time::before,
+.detail-item.date::before {
     content: '';
     display: inline-flex;
     align-items: center;
