@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Visitor Stats</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        window.WEDDING_API_BASE = "http://localhost:3000";
+    </script>
+    <script src="stats.js" defer></script>
+</head>
+
+<body class="stats-page">
+    <nav>
+        <div class="nav-container">
+            <div class="logo"><span class="logo-letter">S</span><span class="logo-amp">&amp;</span><span
+                    class="logo-letter">S</span></div>
+            <ul id="nav-menu">
+                <li><a href="index.html">Invitation</a></li>
+                <li><a href="stats.html">Stats</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="stats-shell">
+        <section class="stats-lock" id="statsLock">
+            <div class="stats-lock-card">
+                <p class="stats-kicker">Protected Access</p>
+                <h1>Enter Password to View Stats</h1>
+                <p class="stats-copy">Only approved people should be able to open the visitor statistics page.</p>
+                <form class="stats-password-form" id="statsPasswordForm">
+                    <input type="password" id="statsPasswordInput" class="stats-password-input"
+                        placeholder="Enter password" autocomplete="current-password" required>
+                    <button type="submit" class="stats-password-button">Unlock Stats</button>
+                </form>
+                <p class="stats-error" id="statsError" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <section class="stats-dashboard is-hidden" id="statsDashboard">
+            <section class="stats-hero">
+                <p class="stats-kicker">Wedding Dashboard</p>
+                <h1>Website Visitor Statistics</h1>
+                <p class="stats-copy">These numbers are shared across browsers and mobiles visiting your site through
+                    the server.</p>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stats-card">
+                    <p class="stats-label">Unique Visitors</p>
+                    <h2 id="uniqueVisitors">--</h2>
+                    <p class="stats-note">Counted by unique browser/device ID</p>
+                </article>
+
+                <article class="stats-card">
+                    <p class="stats-label">Total Visits</p>
+                    <h2 id="totalVisits">--</h2>
+                    <p class="stats-note">Every page entry counted by the server</p>
+                </article>
+
+                <article class="stats-card">
+                    <p class="stats-label">Active Right Now</p>
+                    <h2 id="activeVisitors">--</h2>
+                    <p class="stats-note">Visitors active in the last 5 minutes</p>
+                </article>
+
+                <article class="stats-card">
+                    <p class="stats-label">Last Updated</p>
+                    <h2 class="stats-small" id="lastUpdated">--</h2>
+                    <p class="stats-note" id="trackingStatus">Live polling every 15 seconds</p>
+                </article>
+            </section>
+
+            <section class="stats-panel">
+                <h3>How This Tracking Works</h3>
+                <p>The server assigns each browser or mobile device a unique visitor cookie and stores visit data in a
+                    shared file. That lets you see one combined count across all devices opening the site through your
+                    server.</p>
+                <p>This is real shared tracking, but it still counts unique browsers/devices rather than perfectly
+                    identifying real-world people who may use multiple devices.</p>
+            </section>
+        </section>
+    </main>
+</body>
+
+</html>

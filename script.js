@@ -1,3 +1,6 @@
+const API_BASE = window.WEDDING_API_BASE || window.location.origin;
+const VISITOR_ID_KEY = "weddingVisitorId";
+
 document.addEventListener("DOMContentLoaded", function () {
   const hamburger = document.getElementById("hamburger");
   const navMenu = document.getElementById("nav-menu");
@@ -61,4 +64,48 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Update countdown every second for real-time update
   setInterval(updateCountdown, 1000);
+
+  // Track shared visits through the local Node server.
+  trackSharedVisit();
+  setInterval(sendVisitorHeartbeat, 30000);
 });
+
+function trackSharedVisit() {
+  fetch(`${API_BASE}/api/track`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      page: "home",
+      visitorId: getVisitorId(),
+    }),
+  }).catch(function (error) {
+    console.warn("Visit tracking is unavailable:", error);
+  });
+}
+
+function sendVisitorHeartbeat() {
+  fetch(`${API_BASE}/api/ping`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      visitorId: getVisitorId(),
+    }),
+  }).catch(function () {
+    // Ignore heartbeat errors so the invitation page stays smooth.
+  });
+}
+
+function getVisitorId() {
+  let visitorId = localStorage.getItem(VISITOR_ID_KEY);
+
+  if (!visitorId) {
+    visitorId = `guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(VISITOR_ID_KEY, visitorId);
+  }
+
+  return visitorId;
+}
