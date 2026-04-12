@@ -13,6 +13,8 @@ document.addEventListener("DOMContentLoaded", function () {
     activeVisitors: document.getElementById("activeVisitors"),
     lastUpdated: document.getElementById("lastUpdated"),
     trackingStatus: document.getElementById("trackingStatus"),
+    visitorsHistogram: document.getElementById("visitorsHistogram"),
+    histogramRange: document.getElementById("histogramRange"),
   };
 
   let pollingTimer = null;
@@ -92,6 +94,7 @@ function loadStats(pageEls, isInitialLoad) {
       pageEls.lastUpdated.textContent = data.lastUpdated
         ? new Date(data.lastUpdated).toLocaleString()
         : "No visits yet";
+      renderHistogram(pageEls, data.dailyVisits || []);
       pageEls.trackingStatus.textContent = isInitialLoad
         ? "Connected to the live visitor server"
         : "Live polling every 15 seconds";
@@ -104,4 +107,59 @@ function loadStats(pageEls, isInitialLoad) {
 function formatValue(value) {
   const numericValue = Number(value);
   return Number.isFinite(numericValue) ? numericValue.toLocaleString() : "--";
+}
+
+function renderHistogram(pageEls, dailyVisits) {
+  if (!pageEls.visitorsHistogram) {
+    return;
+  }
+
+  const points = Array.isArray(dailyVisits) ? dailyVisits : [];
+  pageEls.visitorsHistogram.innerHTML = "";
+
+  if (points.length === 0) {
+    pageEls.histogramRange.textContent = "No visit history yet";
+    pageEls.visitorsHistogram.innerHTML = '<p class="stats-empty">No daily visitor data available yet.</p>';
+    return;
+  }
+
+  const maxCount = Math.max(...points.map(function (point) {
+    return Number(point.count) || 0;
+  }), 1);
+
+  const firstLabel = formatShortDate(points[0].date);
+  const lastLabel = formatShortDate(points[points.length - 1].date);
+  pageEls.histogramRange.textContent = `${firstLabel} - ${lastLabel}`;
+
+  points.forEach(function (point) {
+    const count = Number(point.count) || 0;
+    const bar = document.createElement("div");
+    bar.className = "stats-bar";
+    bar.style.setProperty("--bar-height", `${Math.max((count / maxCount) * 100, count > 0 ? 12 : 4)}%`);
+    bar.title = `${point.date}: ${count} visits`;
+    bar.innerHTML = `
+      <div class="stats-bar-column">
+        <span class="stats-bar-value">${count}</span>
+        <span class="stats-bar-fill"></span>
+      </div>
+      <span class="stats-bar-label">${formatDayLabel(point.date)}</span>
+    `;
+    pageEls.visitorsHistogram.appendChild(bar);
+  });
+}
+
+function formatShortDate(dateValue) {
+  const date = new Date(`${dateValue}T00:00:00`);
+  return date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function formatDayLabel(dateValue) {
+  const date = new Date(`${dateValue}T00:00:00`);
+  return date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
 }

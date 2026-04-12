@@ -13,6 +13,7 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:5500",
   `http://localhost:${PORT}`,
   `http://127.0.0.1:${PORT}`,
+  "https://mymarriage.netlify.app/",
 ]);
 
 const CONTENT_TYPES = {
@@ -98,6 +99,7 @@ function handleTrack(req, res) {
     }
 
     visitorData.totalVisits += 1;
+    incrementDailyVisits(now);
     visitorData.lastUpdated = now;
     persistVisitorData();
 
@@ -163,6 +165,7 @@ function handleStats(req, res) {
     uniqueVisitors: visitorData.uniqueVisitors,
     totalVisits: visitorData.totalVisits,
     activeVisitors: getActiveVisitorsCount(),
+    dailyVisits: getDailyVisits(7),
     lastUpdated: visitorData.lastUpdated,
   });
 }
@@ -236,6 +239,7 @@ function loadVisitorData() {
       uniqueVisitors: 0,
       lastUpdated: null,
       visitors: {},
+      dailyVisits: {},
     };
   }
 
@@ -246,6 +250,7 @@ function loadVisitorData() {
       uniqueVisitors: Number(parsed.uniqueVisitors || 0),
       lastUpdated: parsed.lastUpdated || null,
       visitors: parsed.visitors || {},
+      dailyVisits: parsed.dailyVisits || {},
     };
   } catch (error) {
     console.error("Failed to read visitor data:", error);
@@ -254,6 +259,7 @@ function loadVisitorData() {
       uniqueVisitors: 0,
       lastUpdated: null,
       visitors: {},
+      dailyVisits: {},
     };
   }
 }
@@ -268,6 +274,29 @@ function sendJson(res, statusCode, payload) {
     "Cache-Control": "no-store",
   });
   res.end(JSON.stringify(payload));
+}
+
+function incrementDailyVisits(timestamp) {
+  const dayKey = timestamp.slice(0, 10);
+  const currentCount = Number(visitorData.dailyVisits[dayKey] || 0);
+  visitorData.dailyVisits[dayKey] = currentCount + 1;
+}
+
+function getDailyVisits(days) {
+  const result = [];
+
+  for (let offset = days - 1; offset >= 0; offset -= 1) {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - offset);
+    const key = date.toISOString().slice(0, 10);
+    result.push({
+      date: key,
+      count: Number(visitorData.dailyVisits[key] || 0),
+    });
+  }
+
+  return result;
 }
 
 function applyCors(req, res) {

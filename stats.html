@@ -8,7 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script>
-        window.WEDDING_API_BASE = "http://localhost:3000";
+        window.WEDDING_API_BASE = "https://statics-count.onrender.com";
     </script>
     <script src="stats.js" defer></script>
 </head>
@@ -81,6 +81,13 @@
                     server.</p>
                 <p>This is real shared tracking, but it still counts unique browsers/devices rather than perfectly
                     identifying real-world people who may use multiple devices.</p>
+                <div class="stats-histogram-wrap">
+                    <div class="stats-histogram-header">
+                        <h4>Visitors Per Day</h4>
+                        <p id="histogramRange">Last 7 days</p>
+                    </div>
+                    <div class="stats-histogram" id="visitorsHistogram" aria-label="Visitors per day histogram"></div>
+                </div>
             </section>
         </section>
     </main>
