@@ -1,7 +1,10 @@
 const API_BASE = window.WEDDING_API_BASE || window.location.origin;
 const STATS_TOKEN_KEY = "weddingStatsToken";
+const VISITOR_ID_KEY = "weddingVisitorId";
 
 document.addEventListener("DOMContentLoaded", function () {
+  const hamburger = document.getElementById("hamburger");
+  const navMenu = document.getElementById("nav-menu");
   const pageEls = {
     lock: document.getElementById("statsLock"),
     dashboard: document.getElementById("statsDashboard"),
@@ -20,6 +23,21 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   let pollingTimer = null;
+
+  if (hamburger && navMenu) {
+    hamburger.addEventListener("click", function () {
+      navMenu.classList.toggle("active");
+      hamburger.classList.toggle("active");
+    });
+
+    const navLinks = document.querySelectorAll("#nav-menu a");
+    navLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        navMenu.classList.remove("active");
+        hamburger.classList.remove("active");
+      });
+    });
+  }
 
   pageEls.form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -149,8 +167,9 @@ function resetStats(pageEls) {
       return response.json();
     })
     .then(function () {
-      pageEls.resetStatsMessage.textContent = "Visitor data cleared. Fresh tracking has started.";
-      return loadStats(pageEls, false);
+      clearLocalVisitorState();
+      paintResetState(pageEls);
+      pageEls.resetStatsMessage.textContent = "Visitor data cleared. Fresh tracking will start from zero.";
     })
     .catch(function () {
       pageEls.resetStatsMessage.textContent = "Could not reset visitor data.";
@@ -197,6 +216,21 @@ function renderHistogram(pageEls, dailyVisits) {
     `;
     pageEls.visitorsHistogram.appendChild(bar);
   });
+}
+
+function clearLocalVisitorState() {
+  localStorage.removeItem(VISITOR_ID_KEY);
+  sessionStorage.removeItem(STATS_TOKEN_KEY);
+}
+
+function paintResetState(pageEls) {
+  pageEls.uniqueVisitors.textContent = "0";
+  pageEls.totalVisits.textContent = "0";
+  pageEls.activeVisitors.textContent = "0";
+  pageEls.lastUpdated.textContent = "No visits yet";
+  pageEls.trackingStatus.textContent = "Live stats were reset";
+  pageEls.histogramRange.textContent = "No visit history yet";
+  pageEls.visitorsHistogram.innerHTML = '<p class="stats-empty">No daily visitor data available yet.</p>';
 }
 
 function formatShortDate(dateValue) {

@@ -245,10 +245,11 @@ body {
 
 .stats-histogram {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 14px;
     align-items: end;
     min-height: 230px;
+    width: 100%;
 }
 
 .stats-bar {
@@ -260,7 +261,7 @@ body {
 
 .stats-bar-column {
     width: 100%;
-    min-height: 180px;
+    height: 180px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -277,6 +278,7 @@ body {
     display: block;
     width: 100%;
     height: var(--bar-height);
+    max-height: 100%;
     min-height: 4px;
     border-radius: 18px 18px 10px 10px;
     background: linear-gradient(180deg, #ff8ea2, #ff617d);
