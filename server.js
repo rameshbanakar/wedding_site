@@ -13,7 +13,7 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:5500",
   `http://localhost:${PORT}`,
   `http://127.0.0.1:${PORT}`,
-  "https://mymarriage.netlify.app/",
+  "https://mymarriage.netlify.app",
 ]);
 
 const CONTENT_TYPES = {

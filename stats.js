@@ -66,12 +66,15 @@ function loginToStats(pageEls, onSuccess) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      password: pageEls.input.value,
+      password: pageEls.input.value.trim(),
     }),
   })
     .then(function (response) {
       if (!response.ok) {
-        throw new Error("Incorrect password");
+        if (response.status === 401) {
+          throw new Error("Incorrect password");
+        }
+        throw new Error("Unable to reach the stats server");
       }
       return response.json();
     })
@@ -88,8 +91,10 @@ function loginToStats(pageEls, onSuccess) {
         onSuccess();
       }
     })
-    .catch(function () {
-      pageEls.error.textContent = "Incorrect password. Please try again.";
+    .catch(function (error) {
+      pageEls.error.textContent = error.message === "Incorrect password"
+        ? "Incorrect password. Please try again."
+        : "Could not reach the stats server. Check backend deploy and allowed origins.";
       pageEls.input.focus();
       pageEls.input.select();
     });
